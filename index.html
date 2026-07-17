@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Dungeon Escape</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Start Screen -->
+  <section id="start-screen" class="screen">
+    <div class="panel start-panel">
+      <h1 class="game-title">Dungeon Escape</h1>
+      <p class="game-subtitle">Find the key. Unlock the exit. Survive the descent.</p>
+
+      <label class="field-label" for="player-name-input">Your name</label>
+      <input
+        id="player-name-input"
+        class="text-input"
+        type="text"
+        placeholder="Explorer"
+        maxlength="18"
+        autocomplete="off"
+      >
+
+      <button id="start-button" class="btn btn-primary">Start Game</button>
+      <button id="settings-button-start" class="btn btn-secondary">Settings</button>
+
+      <div class="instructions">
+        <div class="instructions-row">
+          <span class="key-badge">WASD</span>
+          <span class="key-badge">Arrows</span>
+          <span class="instructions-text">Move</span>
+        </div>
+        <div class="instructions-row">
+          <span class="key-badge">ESC</span>
+          <span class="instructions-text">Pause</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HUD -->
+  <header id="hud" class="hud hidden">
+    <div class="hud-left">
+      <span id="hud-player-name" class="hud-name">Explorer</span>
+      <span id="hud-floor" class="hud-floor">Floor 1</span>
+    </div>
+    <div class="hud-center">
+      <div class="health-track">
+        <div id="hud-health-fill" class="health-fill"></div>
+      </div>
+      <span id="hud-health-text" class="health-text">100/100</span>
+    </div>
+    <div class="hud-right">
+      <span class="coin-icon" aria-hidden="true"></span>
+      <span id="hud-coins" class="hud-coins">0</span>
+      <button id="pause-button" class="icon-btn" aria-label="Pause">
+        <span class="pause-icon"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Game area -->
+  <main id="game-container">
+    <canvas id="game-canvas"></canvas>
+
+    <div id="floor-banner" class="floor-banner hidden">
+      <span id="floor-banner-text">Floor 1</span>
+    </div>
+
+    <div id="pickup-toast" class="pickup-toast hidden"></div>
+
+    <div id="joystick-base" class="joystick-base">
+      <div id="joystick-knob" class="joystick-knob"></div>
+    </div>
+  </main>
+
+  <!-- Pause Overlay -->
+  <section id="pause-screen" class="screen overlay hidden">
+    <div class="panel">
+      <h2 class="panel-title">Paused</h2>
+      <button id="resume-button" class="btn btn-primary">Resume</button>
+      <button id="restart-button-pause" class="btn btn-secondary">Restart</button>
+      <button id="settings-button-pause" class="btn btn-secondary">Settings</button>
+      <button id="menu-button-pause" class="btn btn-ghost">Main Menu</button>
+    </div>
+  </section>
+
+  <!-- Settings Overlay -->
+  <section id="settings-screen" class="screen overlay hidden">
+    <div class="panel settings-panel">
+      <h2 class="panel-title">Settings</h2>
+
+      <div class="settings-scroll">
+        <div class="settings-group">
+          <h3 class="settings-group-title">Gameplay</h3>
+
+          <div class="settings-row">
+            <label class="settings-row-label" for="setting-joystick-sensitivity">Joystick Sensitivity</label>
+            <div class="settings-control">
+              <input id="setting-joystick-sensitivity" class="slider" type="range" min="0.5" max="2" step="0.05">
+              <span id="setting-joystick-sensitivity-value" class="settings-row-value">0.70x</span>
+            </div>
+          </div>
+
+          <div class="settings-row settings-row-toggle">
+            <label class="settings-row-label" for="setting-screen-shake">Screen Shake</label>
+            <label class="switch">
+              <input id="setting-screen-shake" type="checkbox">
+              <span class="switch-track"></span>
+            </label>
+          </div>
+
+          <div class="settings-row settings-row-toggle">
+            <label class="settings-row-label" for="setting-enemy-idle">Enemy Idle Animation</label>
+            <label class="switch">
+              <input id="setting-enemy-idle" type="checkbox">
+              <span class="switch-track"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <h3 class="settings-group-title">Graphics</h3>
+
+          <div class="settings-row">
+            <label class="settings-row-label" for="setting-theme">Theme</label>
+            <select id="setting-theme" class="select-input">
+              <option value="dark">Dark</option>
+              <option value="light">Light</option>
+            </select>
+          </div>
+
+          <div class="settings-row">
+            <label class="settings-row-label" for="setting-canvas-quality">Canvas Quality</label>
+            <select id="setting-canvas-quality" class="select-input">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <h3 class="settings-group-title">Audio</h3>
+
+          <div class="settings-row">
+            <label class="settings-row-label" for="setting-master-volume">Master Volume</label>
+            <div class="settings-control">
+              <input id="setting-master-volume" class="slider" type="range" min="0" max="100" step="1">
+              <span id="setting-master-volume-value" class="settings-row-value">70%</span>
+            </div>
+          </div>
+
+          <div class="settings-row settings-row-toggle">
+            <label class="settings-row-label" for="setting-sfx-enabled">Sound Effects</label>
+            <label class="switch">
+              <input id="setting-sfx-enabled" type="checkbox">
+              <span class="switch-track"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <h3 class="settings-group-title">Controls</h3>
+
+          <div class="settings-row">
+            <label class="settings-row-label" for="setting-joystick-opacity">Joystick Opacity</label>
+            <div class="settings-control">
+              <input id="setting-joystick-opacity" class="slider" type="range" min="20" max="100" step="5">
+              <span id="setting-joystick-opacity-value" class="settings-row-value">60%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <h3 class="settings-group-title">Accessibility</h3>
+
+          <div class="settings-row settings-row-toggle">
+            <label class="settings-row-label" for="setting-larger-ui">Larger UI</label>
+            <label class="switch">
+              <input id="setting-larger-ui" type="checkbox">
+              <span class="switch-track"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <h3 class="settings-group-title">System</h3>
+          <button id="settings-reset-button" class="btn btn-secondary">Reset Settings</button>
+        </div>
+      </div>
+
+      <button id="settings-close-button" class="btn btn-primary settings-done">Done</button>
+    </div>
+  </section>
+
+  <!-- Game Over Overlay -->
+  <section id="gameover-screen" class="screen overlay hidden">
+    <div class="panel">
+      <h2 class="panel-title">Game Over</h2>
+      <div class="stats-list">
+        <div class="stats-row">
+          <span class="stats-label">Explorer</span>
+          <span id="gameover-name" class="stats-value">Explorer</span>
+        </div>
+        <div class="stats-row">
+          <span class="stats-label">Floor Reached</span>
+          <span id="gameover-floor" class="stats-value">1</span>
+        </div>
+        <div class="stats-row">
+          <span class="stats-label">Coins Collected</span>
+          <span id="gameover-coins" class="stats-value">0</span>
+        </div>
+      </div>
+      <button id="restart-button-gameover" class="btn btn-primary">Restart</button>
+      <button id="menu-button-gameover" class="btn btn-ghost">Main Menu</button>
+    </div>
+  </section>
+
+  <footer class="watermark">
+    <img src="https://i.imgur.com/vMTgvCV.png" alt="" aria-hidden="true">
+    <span>Created by AzkiVIP</span>
+  </footer>
+
+  <script>
+    // Applied before first paint to avoid a flash of the wrong theme.
+    // Reads only the persisted theme value — never game progression.
+    (function () {
+      try {
+        var raw = sessionStorage.getItem('dungeonEscape.settings.v1');
+        var theme = raw ? (JSON.parse(raw).theme || 'dark') : 'dark';
+        document.documentElement.setAttribute('data-theme', theme === 'light' ? 'light' : 'dark');
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+  <script src="js/config.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/enemy.js"></script>
+  <script src="js/controls.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
