@@ -83,4 +83,4 @@ This project is provided as-is for personal and educational use. Feel free to fo
 
 ## Credits
 
-Created by AzkiVIP <img src="https://i.imgur.com/vMTgvCV.png" width="16">.
+Created by AzkiVIP <img src="https://i.imgur.com/NBQvF2T.png" width="16">.
